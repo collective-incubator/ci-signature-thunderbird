@@ -40,6 +40,14 @@ ci-signature-service ──sendAs.update──▶ Gmail ◀──sendAs.list (nu
 
 ## Einrichtung (einmalig, Google-Admin)
 
+**Erledigt am 11.12.2026.** Im GCP-Projekt `ci-signature-service`:
+- Google Auth Platform: App „CI-Signatur für Thunderbird“, Zielgruppe **Intern**,
+  Support `it@`, Kontakt `it-admin@`
+- Client „Thunderbird-Add-on CI-Signatur“ (Webanwendung),
+  ID `909772064828-jkl0o0fbp4aj2givu6v4s371v9q5t8sa.apps.googleusercontent.com`
+
+Das Client-Secret wird nicht gebraucht und steht nirgends. Für einen Neuaufbau:
+
 1. Google Cloud Console im Workspace-Projekt öffnen, **Gmail API** aktivieren.
 2. Den OAuth-Zustimmungsbildschirm auf **Intern** stellen. Damit ist keine Google-Prüfung nötig,
    auch nicht für den sensiblen Scope.
