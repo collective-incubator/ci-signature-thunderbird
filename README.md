@@ -93,15 +93,16 @@ Gmail-API, `background.js` Ablauf, Timer und Nachrichten, `options/` die Einstel
 
 ## Offen, vor dem Rollout zu prüfen
 
-1. **Noch nicht in Thunderbird gelaufen.** Die Logik ist getestet, Anmeldung und
-   `identities.update` noch nicht. Erster Test mit eigenem Konto (Thunderbird 128 ESR).
+1. **Erster Test am 11.12.2026 bestanden.** Installation, interaktive Google-Anmeldung,
+   `identities.update` und Versand haben funktioniert. Die Testmail enthielt die Foto-Signatur mit
+   verlinktem Bild (`src="https://cloud.collective-incubator.de/…"`) ohne Bild-Anhang, dazu die
+   Pflichtangaben und einen automatisch erzeugten Textteil.
 2. **Stille Anmeldung.** Der Implicit Flow liefert ein Token für eine Stunde und kein Refresh-Token.
    Die Erneuerung im Hintergrund (`prompt=none`) klappt nur, solange das Anmeldefenster
    von Thunderbird noch die Google-Sitzung im Cookie hat. Fällt das häufig aus, wäre der
    nächste Schritt Authorization Code mit PKCE und Refresh-Token. Dafür braucht Google bei
    Web-Clients allerdings das Client-Secret im Add-on.
-3. **Bilder beim Senden.** Thunderbird sollte externe Bilder verlinken
-   (`mail.compose.attach_http_images` = false, Standard). Mit einer Foto-Variante einmal prüfen.
+3. **Bilder beim Senden.** Geprüft (siehe 1): Thunderbird verlinkt das Bild nur und hängt es nicht an.
 4. **Nur-Text-Identitäten.** Wenn *Nachrichten im HTML-Format verfassen* aus ist,
    wandelt Thunderbird die Signatur in Text um. Die Einstellungsseite warnt dann.
 5. **Updates.** Es gibt keine `update_url`, Updates kommen also nur von Hand. Automatische
