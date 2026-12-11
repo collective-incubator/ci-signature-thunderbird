@@ -44,21 +44,34 @@ ci-signature-service ──sendAs.update──▶ Gmail ◀──sendAs.list (nu
 2. Den OAuth-Zustimmungsbildschirm auf **Intern** stellen. Damit ist keine Google-Prüfung nötig,
    auch nicht für den sensiblen Scope.
 3. Unter Anmeldedaten einen **OAuth-Client-ID** vom Typ **Webanwendung** anlegen.
-4. Das Add-on einmal installieren und die Einstellungsseite öffnen. Dort steht die
-   **Weiterleitungs-URI** (`https://<hash>.extensions.allizom.org/`). Der Hash hängt an der
-   Add-on-ID und bleibt deshalb auf allen Rechnern gleich. Diese URI beim Client eintragen.
+4. Beim Client diese **Weiterleitungs-URI** eintragen:
+   `https://a72aa5e0edc0a3600b1914daac77cac741d86fad.extensions.allizom.org/`
+   Das ist der SHA-1-Hash der Add-on-ID `ci-signature@collective-incubator.de`. Er bleibt auf
+   allen Rechnern gleich, und die Einstellungsseite des Add-ons zeigt ihn zur Kontrolle an.
 5. Die Client-ID in `config.js` bei `googleClientId` eintragen, dann `./build.ps1` ausführen.
 
 ## Installation
 
-- Einzeln: Thunderbird → Add-ons und Themes → Zahnrad → *Add-on aus Datei installieren* →
-  `dist/ci-signature-0.1.0.xpi`.
-- Für viele Rechner: `policies.json` mit `ExtensionSettings` und `install_url`
-  (z. B. auf `cloud.collective-incubator.de`). Unsignierte Add-ons laufen nur, wenn
-  `xpinstall.signatures.required` aus ist. Alternativ signiert man es über addons.thunderbird.net
-  („nicht gelistet“).
+Anleitung für Mitglieder: [`INSTALL.md`](INSTALL.md). Sie hängt auch an jedem Release.
 
-Danach in den Einstellungen des Add-ons einmal **Jetzt abgleichen** drücken und sich bei Google anmelden.
+Für viele Rechner auf einmal: `policies.json` mit `ExtensionSettings` und einer `install_url`.
+
+## Release
+
+```powershell
+# Version in manifest.json erhöhen, committen, dann:
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Der Workflow `.github/workflows/release.yml` prüft Folgendes und bricht sonst ab:
+- Tag und Version in `manifest.json` stimmen überein.
+- Die Client-ID ist gesetzt.
+- Tests und `web-ext lint` laufen durch.
+
+Danach baut er das `.xpi` und legt ein GitHub-Release an. Daran hängen das `.xpi`,
+`SHA256SUMS.txt` und `INSTALL.md`, und die Anleitung steht zusätzlich im Release-Text.
+Bei jedem Push auf `main` laufen Tests und Lint außerdem in `ci.yml`.
 
 ## Entwicklung
 
@@ -83,4 +96,5 @@ Gmail-API, `background.js` Ablauf, Timer und Nachrichten, `options/` die Einstel
    (`mail.compose.attach_http_images` = false, Standard). Mit einer Foto-Variante einmal prüfen.
 4. **Nur-Text-Identitäten.** Wenn *Nachrichten im HTML-Format verfassen* aus ist,
    wandelt Thunderbird die Signatur in Text um. Die Einstellungsseite warnt dann.
-5. **Lint.** `web-ext lint` ist noch nicht gelaufen.
+5. **Updates.** Es gibt keine `update_url`, Updates kommen also nur von Hand. Automatische
+   Updates bräuchten eine öffentlich erreichbare `updates.json`.

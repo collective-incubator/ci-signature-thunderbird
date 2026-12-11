@@ -1,0 +1,70 @@
+# Release: Tag v<version> pushen (muss zur Version in manifest.json passen).
+#   git tag v0.1.0 && git push origin v0.1.0
+# Baut das .xpi, prueft es und legt ein GitHub-Release mit Installationsanleitung an.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Version aus Tag und Manifest abgleichen
+        id: v
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          MANIFEST="$(node -p "require('./manifest.json').version")"
+          if [ "v${MANIFEST}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} passt nicht zu manifest.json (${MANIFEST})"; exit 1
+          fi
+          echo "version=${MANIFEST}" >> "$GITHUB_OUTPUT"
+
+      - name: Client-ID gesetzt?
+        run: |
+          node -e "globalThis.CI_CONFIG=null; require('./config.js'); if(!globalThis.CI_CONFIG.googleClientId){console.error('::error::googleClientId in config.js ist leer');process.exit(1)}"
+
+      - name: Tests
+        run: node --test test/sync.test.cjs
+
+      - name: Lint (web-ext)
+        run: npx --yes web-ext@8 lint --source-dir . --self-hosted --ignore-files "test/**" "dist/**" ".github/**" "*.md" "build.ps1"
+
+      - name: Bauen
+        run: |
+          mkdir -p dist
+          XPI="dist/ci-signature-${{ steps.v.outputs.version }}.xpi"
+          zip -r -X -q "$XPI" manifest.json config.js background.js lib options
+          unzip -l "$XPI"
+          (cd dist && sha256sum "$(basename "$XPI")" > SHA256SUMS.txt)
+
+      - name: Release-Text
+        run: |
+          {
+            echo "## CI-Signatur ${{ steps.v.outputs.version }}"
+            echo
+            echo "Datei zum Installieren: **ci-signature-${{ steps.v.outputs.version }}.xpi** (unten unter *Assets*)."
+            echo
+            sed '1d' INSTALL.md
+          } > dist/RELEASE_NOTES.md
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "dist/ci-signature-${{ steps.v.outputs.version }}.xpi" \
+            dist/SHA256SUMS.txt \
+            INSTALL.md \
+            --title "CI-Signatur ${{ steps.v.outputs.version }}" \
+            --notes-file dist/RELEASE_NOTES.md
