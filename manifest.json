@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "CI-Signatur",
+  "version": "0.1.0",
+  "description": "Übernimmt die vom CI-Signatur-Dienst gesetzte Gmail-Signatur in die Thunderbird-Identitäten mit @collective-incubator.de.",
+  "author": "Collective Incubator e. V.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ci-signature@collective-incubator.de",
+      "strict_min_version": "115.0"
+    }
+  },
+  "background": {
+    "scripts": ["config.js", "lib/sync.js", "lib/google.js", "background.js"]
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "accountsRead",
+    "accountsIdentities",
+    "identity",
+    "storage",
+    "alarms",
+    "https://gmail.googleapis.com/*"
+  ]
+}

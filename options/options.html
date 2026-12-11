@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>CI-Signatur</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>CI-Signatur</h1>
+    <p class="lead">Übernimmt die Signatur, die der Signatur-Dienst in Gmail gesetzt hat, in deine
+      Thunderbird-Identitäten mit <code>@collective-incubator.de</code>. Abgleich alle 6 Stunden.</p>
+
+    <section id="setup" hidden>
+      <h2>Noch nicht eingerichtet</h2>
+      <p>In <code>config.js</code> fehlt die Google-Client-ID. Als Weiterleitungs-URI des
+        OAuth-Clients eintragen:</p>
+      <pre id="redirect"></pre>
+    </section>
+
+    <section>
+      <div class="row">
+        <button id="sync" class="primary">Jetzt abgleichen</button>
+        <span id="busy" hidden>Läuft … (Google-Anmeldung öffnet sich ggf. in einem Fenster)</span>
+      </div>
+      <p id="last" class="muted"></p>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section>
+      <h2>Identitäten</h2>
+      <table>
+        <thead><tr><th>Adresse</th><th>Stand</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+
+    <details>
+      <summary>Technisches</summary>
+      <p>Weiterleitungs-URI: <code id="redirect2"></code></p>
+      <p class="muted">Gelesen wird nur <code>users.settings.sendAs</code> (Scope
+        <code>gmail.settings.basic</code>). Keine Mails, keine Kontakte. Vor jedem Überschreiben
+        wird die bisherige Thunderbird-Signatur lokal gesichert (bis zu 5 Stände).</p>
+    </details>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>
